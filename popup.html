@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cào Ảnh Google & Bing</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 340px;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 25px;
+      color: #333;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #667eea;
+      font-weight: 700;
+    }
+
+    .status-section {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-text {
+      font-size: 15px;
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: #555;
+      text-align: center;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 8px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.1); }
+    }
+
+    .status-running .status-indicator {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .status-paused .status-indicator {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+
+    .status-stopped .status-indicator {
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    .counter-wrapper {
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .counter-label {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .counter {
+      font-size: 42px;
+      font-weight: 800;
+      color: #667eea;
+      line-height: 1;
+      text-shadow: 2px 2px 4px rgba(102, 126, 234, 0.2);
+    }
+
+    .target {
+      font-size: 20px;
+      color: #999;
+      margin-left: 5px;
+    }
+
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+    }
+
+    .btn-pause {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+    }
+
+    .btn-resume {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+    }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+      color: white;
+    }
+
+    .btn-reset {
+      background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+      color: white;
+      font-size: 13px;
+      padding: 10px 16px;
+    }
+
+    .info {
+      margin-top: 20px;
+      padding: 12px;
+      background: #f3f4f6;
+      border-radius: 8px;
+      font-size: 12px;
+      text-align: center;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>CÀO ẢNH TỰ ĐỘNG</h1>
+
+    <div class="status-section">
+      <div class="status-text" id="statusText">
+        <span class="status-indicator"></span>
+        <span id="statusLabel">Đang chờ...</span>
+      </div>
+
+      <div class="counter-wrapper">
+        <div class="counter-label">Số ảnh đã tìm thấy</div>
+        <div>
+          <span class="counter" id="imageCounter">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button id="btnStart" class="btn-start">BẬT CÀO ẢNH</button>
+      <button id="btnPause" class="btn-pause" disabled>TẠM DỪNG</button>
+      <button id="btnResume" class="btn-resume" disabled>TIẾP TỤC</button>
+      <button id="btnStop" class="btn-stop" disabled>TẮT CÀO ẢNH</button>
+      <button id="btnDownload" class="btn-download">TẢI XUỐNG URLs</button>
+      <button id="btnReset" class="btn-reset">Reset Bộ Đếm</button>
+    </div>
+
+    <div class="info">
+      Hỗ trợ: Google Images & Bing Images<br>
+      Tự động loại trùng lặp • Không giới hạn<br>
+      Tự động reload khi không tìm thấy ảnh mới
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

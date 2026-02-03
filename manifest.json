@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Cào Ảnh Google & Bing",
+  "version": "2.1.0",
+  "description": "Công cụ cào ảnh tự động từ Google Images và Bing Images - Không giới hạn số lượng, tự động loại trùng",
+  
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "webNavigation"
+  ],
+  
+  "host_permissions": [
+    "*://*.google.com/*",
+    "*://*.bing.com/*"
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "action": {
+    "default_popup": "popup.html"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.google.com/search*",
+        "*://*.bing.com/images/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["inject.js"],
+      "matches": [
+        "*://*.google.com/*",
+        "*://*.bing.com/*"
+      ]
+    }
+  ]
+}
